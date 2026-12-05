@@ -204,6 +204,14 @@ code{font:.875em ui-monospace,Menlo,monospace;color:var(--ink)}
 select{max-width:100%}
 .more{display:flex;flex-wrap:wrap;align-items:center;gap:.75rem 1rem;margin:1.25rem 0 0;font-size:.875rem;color:var(--faint)}
 .stats small a,.meta a{font-weight:500}
+.sug{max-width:34rem;display:grid;gap:1.1rem}
+.fld{display:grid;gap:.35rem}
+.fld label{font-weight:500;color:var(--ink);font-size:.9375rem}
+.fld small{font-size:.8125rem;color:var(--faint)}
+.fld input,.fld textarea{font:400 1rem var(--sans);color:var(--ink);background:#fff;border:0;border-radius:8px;padding:.6rem .8rem;box-shadow:0 0 0 1px #d5dbe1,0 1px 2px rgba(10,37,64,.06);min-height:44px;-webkit-appearance:none;appearance:none}
+.fld textarea{resize:vertical;line-height:1.5}
+.hp{position:absolute;left:-10000px;top:auto;width:1px;height:1px;overflow:hidden}
+.btn:disabled{opacity:.6;cursor:default}
 @media (max-width:640px){.opt{display:none}.mrow{grid-template-columns:1fr}.sec{padding:1.75rem 0 2.25rem}}
 </style>
 <main id="main"><div class="wrap" id="view"><div class="sec" style="border:0"><p class="wait">Loading records…</p></div></div></main>
@@ -341,28 +349,30 @@ V.data=function(v){
     don:[DON,[["donor",function(r){return r.name}],["type",function(r){return r.kind}],["city",function(r){return r.city}],["state",function(r){return r.st}],["total_given",function(r){return r.total}],["gifts",function(r){return r.count}],["recipients",function(r){return r.nrec}]]],
     lob:[LOB,[["filer_id",function(r){return r.lid}],["client",function(r){return r.name}]].concat(META.quarters.map(function(q,i){return[q,function(r){return r.q[i]}]})).concat([["total",function(r){return r.total}]])]});
 };
+/* Suggestion form. FORM_ID is a Formspree form ID (the part after formspree.io/f/). Leave empty to show the email fallback. */
+var FORM_ID="";
+var CONTACT=["hello","bettercalaccess.com"];
 V.about=function(v){
   var c=META.counts;
-  v.innerHTML=head({title:"About this site",lede:"An unofficial rebuild of California's campaign finance site, made from the state's own public data. It is not a government service."})+
-  sec("What it does differently","",'<ul class="plain">'+
-  ["<b>One search box.</b> Measures, candidates, committees, donors, lobbying clients and filer IDs all answer to the same field.",
-   "<b>Totals first.</b> Each page opens with how much was raised, spent and left, then shows the filings behind it.",
-   "<b>Donors added up.</b> Every gift from the same donor is combined, across every committee they gave to.",
-   "<b>Donors and lobbying connected.</b> If an organization both gives to campaigns and pays lobbyists, each page links to the other.",
-   "<b>Built for everyone.</b> Real headings and table markup for screen readers, full keyboard use, visible focus, a larger-text switch, and layouts that hold up on a phone.",
-   "<b>Data you can take.</b> Tables copy out as CSV."].map(function(x){return "<li>"+x+"</li>"}).join("")+"</ul>")+
+  v.innerHTML=head({title:"About this site",lede:"Better CAL-ACCESS is a private effort to make public data about California elections easier to use. It is not run by the State of California or any government agency."})+
+  sec("Why it exists","",'<div class="prose" style="margin-top:0"><p style="margin-top:0">Every campaign contribution, ballot measure dollar and lobbying payment in California state politics is public record, filed with the Secretary of State. The official website for looking it up, CAL-ACCESS, dates to 2000. The state has been working on a replacement since 2016, and it has not launched.</p><p>This site takes the state\'s own daily data export and presents it in a form a reporter, a researcher or a voter can use without a manual. The data is the state\'s. The presentation is ours.</p><p>For the background, read the Los Angeles Times: <a href="https://www.latimes.com/california/story/2026-12-04/why-california-campaign-finance-website-took-10-years-92-million">Why California\'s campaign finance website took 10 years and $92 million</a>.</p></div>')+
+  sec("Suggest an improvement","If you\'re a reporter, a researcher, or anyone who works with data like this, tell us what would make the site more useful.",
+    '<form id="sug" class="sug" novalidate><div class="fld"><label for="s-email">Your email</label><input id="s-email" name="email" type="email" autocomplete="email" required><small>So we can follow up. Never shared or published.</small></div>'+
+    '<div class="fld"><label for="s-msg">Your suggestion</label><textarea id="s-msg" name="message" rows="6" required></textarea></div>'+
+    '<div class="fld hp" aria-hidden="true"><label for="s-site">Website</label><input id="s-site" name="_gotcha" type="text" tabindex="-1" autocomplete="off"></div>'+
+    '<div class="act" style="justify-content:flex-start"><button class="btn" type="submit" style="white-space:nowrap">Send suggestion</button><span role="status" id="s-status"></span></div></form>')+
   sec("Where the numbers come from","",'<ul class="plain">'+
-  ["<b>Source.</b> The Secretary of State's CAL-ACCESS raw data export, with filings through "+day(META.asof)+".",
+  ["<b>Source.</b> The Secretary of State\'s CAL-ACCESS raw data export, with filings through "+day(META.asof)+".",
    "<b>Scope.</b> "+c.filings.toLocaleString()+" campaign statements (Form 460) covering January 1, 2025 onward, from "+c.committees.toLocaleString()+" committees, with "+c.rows.toLocaleString()+" itemized contributions. Only the latest amendment of each statement is used.",
-   "<b>Raised, spent, cash.</b> Lines 5, 11 and 16 of each statement's summary page. Raised and spent are added across statements; cash is from the latest one.",
-   "<b>How current.</b> Totals run through each committee's latest statement, shown on its page. For most, that is October 17, 2026. Later money appears only under latest large contributions.",
+   "<b>Raised, spent, cash.</b> Lines 5, 11 and 16 of each statement\'s summary page. Raised and spent are added across statements; cash is from the latest one.",
+   "<b>How current.</b> Totals run through each committee\'s latest statement, shown on its page. For most, that is October 17, 2026. Later money appears only under latest large contributions.",
    "<b>Donors.</b> Grouped by name as filed, and by city for individuals. Spelling variants appear as separate donors. The 3,000 largest have their own pages.",
    "<b>Transfers count twice.</b> When one committee gives to another, both report the money, so measure and donor totals include those transfers.",
    "<b>Ballot measures.</b> Committees are matched to a measure by the measure name and number on their statements. A committee working on several measures is counted under each.",
-   "<b>Party.</b> The party a candidate most recently declared on a Candidate Intention Statement (Form 501), linked through the state's own record of which candidate controls each committee. Judges and local offices, which are nonpartisan in California, are marked that way unless the candidate has declared a party for another race. Five candidates the export left blank were filled in from the Secretary of State's election results and Ballotpedia.",
+   "<b>Party.</b> The party a candidate most recently declared on a Candidate Intention Statement (Form 501), linked through the state\'s own record of which candidate controls each committee. Judges and local offices, which are nonpartisan in California, are marked that way unless the candidate has declared a party for another race. Five candidates the export left blank were filled in from the Secretary of State\'s election results and Ballotpedia.",
    "<b>Not shown.</b> Independent expenditures and loans are not broken out.",
    "<b>Names.</b> Names filed in capital letters are shown in title case.",
-   "<b>Lobbying.</b> Sections A to D of each quarterly Lobbyist Employer Report (Form 635), first quarter of 2025 through third quarter of 2026."].map(function(x){return "<li>"+x+"</li>"}).join("")+'</ul><p class="prose">Found a mistake? Check the filing on <a href="https://cal-access.sos.ca.gov/">cal-access.sos.ca.gov</a>, which is the official record.</p>')+
+   "<b>Lobbying.</b> Sections A to D of each quarterly Lobbyist Employer Report (Form 635), first quarter of 2025 through third quarter of 2026."].map(function(x){return "<li>"+x+"</li>"}).join("")+'</ul><p class="prose">Found a mistake? Check the filing on <a href="https://cal-access.sos.ca.gov/">cal-access.sos.ca.gov</a>, which is the official record, then tell us above.</p>')+
   sec("The forms, in plain language","",'<dl class="forms">'+
   [["Form 501","Candidate Intention Statement","Filed before a candidate raises or spends any money. It names the office they are running for."],
    ["Form 410","Statement of Organization","Registers a committee and names its treasurer and bank."],
@@ -372,6 +382,23 @@ V.about=function(v){
    ["Form 461","Major Donor Statement","Filed by a person or business that gives $10,000 or more in a year and is not otherwise a committee."],
    ["Form 635","Lobbyist Employer Report","Filed every quarter by an organization that pays to lobby the Legislature or state agencies."]
   ].map(function(f){return "<div><dt>"+f[0]+"<span>"+f[1]+"</span></dt><dd>"+f[2]+"</dd></div>"}).join("")+"</dl>");
+  var form=document.getElementById("sug"),st=document.getElementById("s-status"),opened=Date.now();
+  form.addEventListener("submit",function(ev){
+    ev.preventDefault();
+    var email=document.getElementById("s-email"),msg=document.getElementById("s-msg"),hp=document.getElementById("s-site"),btn=form.querySelector("button");
+    if(!email.validity.valid){st.textContent="Enter a valid email address.";email.focus();return}
+    if(msg.value.trim().length<10){st.textContent="Add a little more detail so we can act on it.";msg.focus();return}
+    if(hp.value||Date.now()-opened<3000){st.textContent="Thanks, your suggestion was received.";form.reset();return}
+    if(!FORM_ID){
+      var addr=CONTACT.join("@"),body="mailto:"+addr+"?subject="+encodeURIComponent("Better CAL-ACCESS suggestion")+"&body="+encodeURIComponent(msg.value.trim()+"\n\nFrom: "+email.value.trim());
+      st.innerHTML='Email isn\'t wired up yet. Send it to <a href="'+body+'">'+addr+"</a>.";return;
+    }
+    btn.disabled=true;st.textContent="Sending…";
+    fetch("https://formspree.io/f/"+FORM_ID,{method:"POST",headers:{"Accept":"application/json","Content-Type":"application/json"},body:JSON.stringify({email:email.value.trim(),message:msg.value.trim(),_subject:"Better CAL-ACCESS suggestion",page:location.href})})
+      .then(function(r){if(!r.ok)throw new Error();st.textContent="Thanks, your suggestion was sent.";form.reset()})
+      .catch(function(){st.textContent="That didn\'t go through. Try again, or email "+CONTACT.join("@")+"."})
+      .then(function(){btn.disabled=false});
+  });
 };
 
 /* ---------- detail pages ---------- */
