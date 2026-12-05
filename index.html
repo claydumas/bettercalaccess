@@ -1,0 +1,483 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Better CAL-ACCESS</title>
+<meta name="description" content="An unofficial, easier way to follow the money in California politics: campaign contributions, ballot measure spending and lobbying, built from the Secretary of State's public data.">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 16 16'%3E%3Ccircle cx='8' cy='8' r='7' fill='%23f5b301' stroke='%23b88500'/%3E%3C/svg%3E">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Hanken+Grotesk:wght@400;500;600&display=swap" rel="stylesheet">
+<style>
+/* Layout idea: white page, one column, hairlines instead of boxes. Navy carries the text and the data; gold appears only where something is marked (the headline word, the current tab, the No side). */
+:root{color-scheme:light;--bg:#fff;--ink:#0a2540;--text:#425466;--faint:#5e6e85;--line:#e6ebf1;--wash:#f6f9fc;--track:#eef2f6;--blue:#1a4fa3;--gold:#f5b301;--gold-edge:#b88500;--gold-ink:#7a5600;--gold-wash:#fff8e0;
+--sans:"Hanken Grotesk",system-ui,-apple-system,"Segoe UI",Helvetica,Arial,sans-serif}
+*,*::before,*::after{box-sizing:border-box}
+html{font-size:100%;-webkit-text-size-adjust:100%}html.big{font-size:118%}
+body{margin:0;background:var(--bg);color:var(--text);font:400 1rem/1.5 var(--sans);-webkit-font-smoothing:antialiased}
+h1,h2,h3{color:var(--ink);margin:0;text-wrap:balance}
+a{color:var(--blue);text-decoration:none}a:hover{text-decoration:underline;text-underline-offset:.18em}
+:focus-visible{outline:2px solid var(--blue);outline-offset:2px;border-radius:4px}
+.wrap{max-width:62rem;margin:0 auto;padding:0 1.25rem}
+.sr{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0);white-space:nowrap}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+</style>
+</head>
+<body class="home">
+
+<style>
+.skip{position:absolute;left:1rem;top:-4rem;background:var(--ink);color:#fff;padding:.6rem 1rem;border-radius:0 0 6px 6px;z-index:10;font-weight:500}
+.skip:focus{top:0}
+.notice{background:var(--gold-wash);color:var(--gold-ink);font-size:.8125rem;padding:.45rem 0}
+.notice a{color:inherit;text-decoration:underline;text-underline-offset:.18em}
+</style>
+<a class="skip" href="#main">Skip to main content</a>
+<div class="notice" role="note"><div class="wrap">Unofficial site, not run by the State of California. Built from the Secretary of State's public data through <span id="asof">December 3, 2026</span>; figures may contain errors. Official records: <a href="https://cal-access.sos.ca.gov/">cal-access.sos.ca.gov</a></div></div>
+
+<style>
+.top{border-bottom:1px solid var(--line)}
+.top .wrap{display:flex;flex-wrap:wrap;align-items:center;column-gap:1.5rem}
+.brand{display:flex;align-items:center;gap:.55rem;padding:1rem 0;color:var(--ink);font-weight:600;letter-spacing:.01em}
+.brand:hover{text-decoration:none}
+.brand small{font-size:.75rem;font-weight:500;letter-spacing:0;color:var(--faint)}
+.brand i{width:.7rem;height:.7rem;border-radius:50%;background:var(--gold);box-shadow:inset 0 0 0 1px var(--gold-edge)}
+.nav{flex:1;min-width:0;overflow-x:auto;scrollbar-width:none}
+.nav::-webkit-scrollbar{display:none}
+.nav ul{display:flex;gap:1.15rem;list-style:none;margin:0;padding:0}
+.nav a{display:block;padding:1rem 0 calc(1rem - 2px);color:var(--text);font-size:.9375rem;font-weight:500;white-space:nowrap;border-bottom:2px solid transparent}
+.nav a:hover{color:var(--ink);text-decoration:none}
+.nav a[aria-current="page"]{color:var(--ink);border-bottom-color:var(--gold)}
+.size{background:none;border:0;color:var(--text);font:500 .9375rem var(--sans);padding:.5rem .6rem;border-radius:6px;cursor:pointer;min-height:40px}
+.size:hover{background:var(--wash);color:var(--ink)}
+.size[aria-pressed="true"]{background:var(--wash);color:var(--ink);box-shadow:inset 0 0 0 1px var(--line)}
+@media (max-width:760px){.brand{flex:1}.size{order:2}.nav{order:3;flex-basis:100%;margin:0 -1.25rem;padding:0 1.25rem}.nav a{padding-top:.5rem;padding-bottom:calc(.75rem - 2px)}}
+</style>
+<header class="top">
+  <div class="wrap">
+    <a class="brand" href="#overview"><i aria-hidden="true"></i>Better CAL-ACCESS <small>Unofficial</small></a>
+    <nav class="nav" aria-label="Sections">
+      <ul>
+        <li><a href="#overview">Overview</a></li>
+        <li><a href="#candidates">Candidates</a></li>
+        <li><a href="#measures">Measures</a></li>
+        <li><a href="#committees">Committees</a></li>
+        <li><a href="#donors">Donors</a></li>
+        <li><a href="#lobbying">Lobbying</a></li>
+        <li><a href="#data">Data</a></li>
+        <li><a href="#about">About</a></li>
+      </ul>
+    </nav>
+    <button class="size" id="size" type="button" aria-pressed="false" aria-label="Larger text" title="Larger text">Aa</button>
+  </div>
+</header>
+
+<style>
+.find{padding:1.25rem 0 0}
+#hero{display:none}
+.home .find{padding:clamp(3rem,9vw,6rem) 0 clamp(2.5rem,7vw,4.5rem)}
+.home #hero{display:block}
+#hero h1{font-size:clamp(2.4rem,7.2vw,4.25rem);font-weight:500;line-height:1.04;letter-spacing:-.035em;max-width:14ch}
+#hero h1:focus{outline:none}
+#hero h1 span{background:linear-gradient(var(--gold),var(--gold)) 0 94%/100% .13em no-repeat}
+#hero p{font-size:1.1875rem;max-width:32rem;margin:1.25rem 0 2rem}
+.sbox{position:relative;max-width:26rem}
+.home .sbox{max-width:36rem}
+.field{position:relative}
+.field svg{position:absolute;left:.9rem;top:50%;translate:0 -50%;color:var(--faint);pointer-events:none}
+#q{width:100%;font:400 1rem var(--sans);color:var(--ink);background:#fff;border:0;border-radius:8px;padding:0 2.75rem 0 2.6rem;height:44px;box-shadow:0 0 0 1px #d5dbe1,0 1px 2px rgba(10,37,64,.06);-webkit-appearance:none;appearance:none}
+.home #q{height:56px;font-size:1.0625rem;border-radius:10px;box-shadow:0 0 0 1px #d5dbe1,0 2px 5px rgba(10,37,64,.08),0 8px 24px rgba(10,37,64,.06)}
+#q::placeholder{color:var(--faint)}
+#q::-webkit-search-cancel-button{display:none}
+#q:focus-visible{outline:2px solid var(--blue);outline-offset:0;border-radius:8px}
+#clear{position:absolute;right:.35rem;top:50%;translate:0 -50%;width:36px;height:36px;border:0;background:none;color:var(--faint);font-size:1.25rem;line-height:1;border-radius:6px;cursor:pointer}
+#clear:hover{background:var(--wash);color:var(--ink)}
+.pop{position:absolute;left:0;right:0;top:calc(100% + .5rem);z-index:5;background:#fff;border-radius:10px;padding:.4rem;max-height:min(60vh,26rem);overflow:auto;box-shadow:0 0 0 1px rgba(10,37,64,.08),0 14px 36px rgba(10,37,64,.16)}
+.pop .gl{font-size:.6875rem;font-weight:600;letter-spacing:.06em;text-transform:uppercase;color:var(--faint);padding:.65rem .7rem .25rem}
+.pop a{display:block;padding:.5rem .7rem;border-radius:6px;color:var(--ink);font-weight:500}
+.pop a small{display:block;font-weight:400;font-size:.8125rem;color:var(--faint)}
+.pop a:hover,.pop a:focus-visible{background:var(--wash);text-decoration:none}
+.pop p{margin:0;padding:.7rem}
+</style>
+<section class="find" aria-label="Search">
+  <div class="wrap">
+    <div id="hero">
+      <h1 tabindex="-1">Follow the <span>money</span> in California politics.</h1>
+      <p>Campaign contributions, ballot measure spending and lobbying, in one place.</p>
+    </div>
+    <div class="sbox" id="sbox" role="search">
+      <label class="sr" for="q">Search candidates, measures, committees, donors, lobbying clients or filer IDs</label>
+      <div class="field">
+        <svg width="18" height="18" viewBox="0 0 18 18" fill="none" aria-hidden="true"><circle cx="8" cy="8" r="5.25" stroke="currentColor" stroke-width="1.5"/><path d="M12 12l3.5 3.5" stroke="currentColor" stroke-width="1.5" stroke-linecap="round"/></svg>
+        <input id="q" type="search" autocomplete="off" spellcheck="false" placeholder="Search by name or filer ID">
+        <button id="clear" type="button" aria-label="Clear search" hidden>×</button>
+      </div>
+      <p class="sr" id="status" role="status" aria-live="polite"></p>
+      <div class="pop" id="pop" hidden></div>
+    </div>
+  </div>
+</section>
+
+<style>
+main{padding-bottom:5rem}
+.ph{padding:2.25rem 0 2.5rem}
+.ph .crumb{font-size:.875rem;margin:0 0 1.5rem}
+.ph .eyebrow{font-size:.875rem;font-weight:500;color:var(--faint);margin:0 0 .35rem}
+.ph h1{font-size:clamp(1.75rem,4.6vw,2.375rem);font-weight:500;letter-spacing:-.025em;line-height:1.12}
+.ph h1:focus{outline:none}
+.ph .lede{max-width:36rem;margin:.75rem 0 0;font-size:1.0625rem}
+.ph .meta{margin:.6rem 0 0;font-size:.9375rem}
+.pill{display:inline-block;font-size:.6875rem;font-weight:600;letter-spacing:.04em;text-transform:uppercase;color:var(--gold-ink);background:var(--gold-wash);padding:.15rem .5rem;border-radius:99px;margin-left:.4rem;vertical-align:.1em;white-space:nowrap}
+.sec{border-top:1px solid var(--line);padding:2.25rem 0 2.75rem}
+.sh{display:flex;flex-wrap:wrap;justify-content:space-between;align-items:center;gap:.5rem 1.5rem;margin-bottom:1.25rem}
+.sh h2{font-size:1.125rem;font-weight:600;letter-spacing:-.01em}
+.sh p{margin:.15rem 0 0;font-size:.875rem;color:var(--faint)}
+.cols{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,20rem),1fr));column-gap:4rem}
+.num,.amt{font-variant-numeric:tabular-nums}
+.amt{color:var(--ink);font-weight:500;white-space:nowrap}
+/* stats: a ruled row, no boxes */
+.stats{display:grid;grid-template-columns:repeat(auto-fit,minmax(9.5rem,1fr));gap:1.5rem 2rem;margin:0;padding:1.75rem 0 2.25rem;border-top:1px solid var(--line)}
+.stats dt{font-size:.875rem;color:var(--faint)}
+.stats dd{margin:.2rem 0 0;font-size:1.75rem;font-weight:500;letter-spacing:-.02em;color:var(--ink);font-variant-numeric:tabular-nums;line-height:1.2}
+.stats small{display:block;font-size:.8125rem;font-weight:400;letter-spacing:0;color:var(--faint);margin-top:.15rem}
+/* Yes against No: two thin bars on one shared scale */
+.legend{display:flex;gap:1rem;font-size:.8125rem;color:var(--faint);margin:0}
+.dot{display:inline-block;width:.6rem;height:.6rem;border-radius:50%;margin-right:.4rem;background:var(--ink)}
+.dot.no{background:var(--gold);box-shadow:inset 0 0 0 1px var(--gold-edge)}
+.mrow{display:grid;grid-template-columns:minmax(0,5fr) minmax(0,6fr);gap:.9rem 3rem;align-items:center;padding:1.25rem 0;border-top:1px solid var(--line)}
+.mrow:first-of-type{border-top:0;padding-top:0}
+.mrow h3{font-size:1rem;font-weight:500}
+.mrow p{margin:.15rem 0 0;font-size:.875rem;color:var(--faint)}
+.duel{display:grid;gap:.45rem;font-size:.875rem}
+.duel div{display:grid;grid-template-columns:1.9rem 1fr 4.2rem;gap:.75rem;align-items:center}
+.duel .amt{text-align:right}
+.duel.full div{grid-template-columns:1.9rem 1fr 6.6rem}
+.track{display:block;height:8px;border-radius:99px;background:var(--track)}
+.track i{display:block;height:100%;border-radius:99px;background:var(--ink);min-width:4px}
+.no .track i,.track.no i{background:var(--gold);box-shadow:inset 0 0 0 1px var(--gold-edge)}
+/* ranked lists */
+.rank{list-style:none;margin:0;padding:0;display:grid;gap:1rem}
+.rank .lab{display:flex;justify-content:space-between;align-items:baseline;gap:1rem;margin-bottom:.4rem}
+.rank .lab>:first-child{min-width:0;overflow-wrap:anywhere;font-weight:500;color:var(--ink)}
+.rank .track{height:4px}
+.rank small{display:block;font-size:.8125rem;font-weight:400;color:var(--faint)}
+.feed{list-style:none;margin:0;padding:0}
+.feed li{display:flex;justify-content:space-between;gap:1rem;padding:.8rem 0;border-top:1px solid var(--line)}
+.feed li:first-child{border-top:0;padding-top:0}
+.feed div:first-child{min-width:0;overflow-wrap:anywhere}
+.feed div:last-child{text-align:right;white-space:nowrap}
+.feed a{font-weight:500}
+.feed small{display:block;font-size:.8125rem;color:var(--faint)}
+.feed small a{font-weight:400;color:inherit;text-decoration:underline;text-decoration-color:#c3ccd8;text-underline-offset:.18em}
+/* tables */
+.tw{overflow-x:auto}
+table{border-collapse:collapse;width:100%;font-size:.9375rem}
+th,td{text-align:left;padding:.8rem 1.25rem .8rem 0;border-top:1px solid var(--line);vertical-align:top;font-weight:400}
+tbody th a{font-weight:500}
+tbody tr:hover>*{background:var(--wash)}
+th small,td small{display:block;font-size:.8125rem;color:var(--faint)}
+.n{text-align:right;font-variant-numeric:tabular-nums;white-space:nowrap;padding-right:0;padding-left:1.25rem;color:var(--ink)}
+thead th{border-top:0;padding-top:0;padding-bottom:.35rem;vertical-align:bottom;font-size:.6875rem;font-weight:600;letter-spacing:.06em;text-transform:uppercase;color:var(--faint)}
+thead button{font:inherit;letter-spacing:inherit;text-transform:inherit;color:inherit;background:none;border:0;padding:.5rem 0;cursor:pointer;text-align:inherit;min-height:36px}
+thead button:hover,thead th[aria-sort$="ending"] button{color:var(--ink)}
+thead button span{display:inline-block;width:.9em;margin-left:.2rem;font-size:.6rem}
+select,.btn{font:500 .875rem var(--sans);color:var(--ink);background:#fff;border:0;border-radius:6px;min-height:40px;padding:0 .85rem;box-shadow:0 0 0 1px #d5dbe1,0 1px 2px rgba(10,37,64,.06);cursor:pointer}
+.btn:hover{background:var(--wash)}
+.act{display:flex;align-items:center;gap:.75rem;font-size:.8125rem;color:var(--faint)}
+textarea.csv{width:100%;height:9rem;margin:0 0 1rem;font:.8rem ui-monospace,Menlo,monospace;color:var(--ink);background:var(--wash);border:1px solid var(--line);border-radius:6px;padding:.6rem}
+.forms{margin:0;display:grid;gap:1.1rem;max-width:40rem}
+.forms dt{color:var(--ink);font-weight:500}
+.forms dt span{color:var(--faint);font-weight:400;margin-left:.35rem}
+.forms dd{margin:.1rem 0 0}
+.plain{max-width:40rem;margin:0;padding-left:1.1rem}
+.plain li{margin-bottom:.6rem}
+.plain b{color:var(--ink);font-weight:500}
+.prose{max-width:40rem;margin:1.25rem 0 0}
+.prose a,.plain a{text-decoration:underline;text-underline-offset:.18em}
+code{font:.875em ui-monospace,Menlo,monospace;color:var(--ink)}
+.wait{color:var(--faint);margin:0}
+.after{margin:1.25rem 0 0;font-size:.875rem;color:var(--faint)}
+.after a,.go{font-size:.875rem;font-weight:500}
+.mrow .eyebrow{font-size:.8125rem;color:var(--faint);margin:0 0 .15rem}
+.tools{display:flex;flex-wrap:wrap;gap:.6rem;margin-bottom:1.25rem}
+.inp{font:400 .9375rem var(--sans);color:var(--ink);background:#fff;border:0;border-radius:6px;min-height:40px;padding:0 .85rem;box-shadow:0 0 0 1px #d5dbe1,0 1px 2px rgba(10,37,64,.06);flex:1 1 12rem;max-width:20rem;-webkit-appearance:none;appearance:none}
+.inp::placeholder{color:var(--faint)}
+select{max-width:100%}
+.more{display:flex;flex-wrap:wrap;align-items:center;gap:.75rem 1rem;margin:1.25rem 0 0;font-size:.875rem;color:var(--faint)}
+.stats small a,.meta a{font-weight:500}
+@media (max-width:640px){.opt{display:none}.mrow{grid-template-columns:1fr}.sec{padding:1.75rem 0 2.25rem}}
+</style>
+<main id="main"><div class="wrap" id="view"><div class="sec" style="border:0"><p class="wait">Loading records…</p></div></div></main>
+
+<style>
+footer{border-top:1px solid var(--line);padding:1.5rem 0 2.5rem;font-size:.8125rem;color:var(--faint)}
+footer p{margin:0;max-width:40rem}
+footer a{color:inherit;text-decoration:underline;text-underline-offset:.18em}
+</style>
+<footer><div class="wrap">
+  <p>An unofficial rebuild using the California Secretary of State's CAL-ACCESS raw data export. No affiliation with the State of California. The official record is at <a href="https://cal-access.sos.ca.gov/">cal-access.sos.ca.gov</a>. <a href="#about">How the numbers are calculated</a>.</p>
+</div></footer>
+
+<script>
+(function(){
+"use strict";
+/* ---------- helpers ---------- */
+var esc=function(s){return String(s).replace(/[&<>"']/g,function(c){return{"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]})};
+var usd=function(n){return(n<0?"-$":"$")+Math.abs(Math.round(n)).toLocaleString("en-US")};
+var short=function(n){var a=Math.abs(n),s=n<0?"-":"";return a>=1e9?s+"$"+(a/1e9).toFixed(2)+"B":a>=1e6?s+"$"+(a/1e6).toFixed(a>=1e8?0:1)+"M":a>=1e4?s+"$"+Math.round(a/1e3)+"K":usd(n)};
+var day=function(n){n=String(n).replace(/-/g,"");return new Date(Date.UTC(+n.slice(0,4),+n.slice(4,6)-1,+n.slice(6,8))).toLocaleDateString("en-US",{month:"short",day:"numeric",year:"numeric",timeZone:"UTC"})};
+var pad=function(n){return(n<10?"0":"")+n};
+var cache={};
+function get(p){return cache[p]||(cache[p]=fetch("data/"+p).then(function(r){if(!r.ok)throw new Error(p);return r.json()}))}
+
+/* ---------- records ---------- */
+var E=[],byId={},COM=[],DON=[],LOB=[],MEAS=[],META=null,byFiler={},lobByDonor={};
+var TYPE={C:"Candidate committee",B:"Ballot measure committee",P:"Primarily formed committee",G:"General purpose committee"};
+var TYPES={meas:"Ballot measures",cand:"Candidates",comm:"Committees",donor:"Donors",lob:"Lobbying clients"};
+var HOME={meas:["measures","All ballot measures"],cand:["candidates","All candidates"],comm:["committees","All committees"],donor:["donors","All donors"],lob:["lobbying","All lobbying clients"]};
+function add(o){o.s=(o.name+" "+(o.extra||"")).toLowerCase();E.push(o);byId[o.id]=o;return o}
+function load(a){
+  META=a[0];
+  META.measures.forEach(function(m){MEAS.push(add({id:"prop-"+m.n,type:"meas",name:"Proposition "+m.n+": "+m.title,title:m.title,n:m.n,date:m.date,kind:m.kind,sv:m.s,ov:m.o,c:m.c,extra:"prop "+m.n,sub:m.kind}))});
+  a[1].forEach(function(r){var o=add({id:"c-"+r[0],type:r[7]?"cand":"comm",filer:r[0],name:r[1],ct:r[2],raised:r[3],spent:r[4],cash:r[5],asof:r[6],cand:r[7],office:r[8],n:r[9],item:r[10],unit:r[11],meas:r[12]||[],party:r[13]||"",extra:r[7]+" "+r[0]+" "+(r[13]||""),sub:r[7]?r[7]+" · "+r[8]:TYPE[r[2]]});COM.push(o);byFiler[r[0]]=o});
+  a[2].forEach(function(r,i){DON.push(add({id:"d-"+i,type:"donor",rank:i,name:r[0],kind:r[1],city:r[2],st:r[3],total:r[4],count:r[5],nrec:r[6],comm:r[7],sub:r[1]+(r[2]?" · "+r[2]+(r[3]?", "+r[3]:""):"")}))});
+  a[3].forEach(function(r){var o=add({id:"l-"+r[0],type:"lob",lid:r[0],name:r[1],total:r[2],y26:r[3],q:r[4],puc:r[5],donor:r[6],extra:r[0],sub:"Lobbying client"});LOB.push(o);if(r[6]>=0)lobByDonor[r[6]]=o});
+}
+var link=function(e,label){return '<a href="#'+e.id+'">'+esc(label||e.title||e.name)+"</a>"};
+var donorLabel=function(rank,name){return rank>=0&&DON[rank]?link(DON[rank]):esc(name)};
+var commLabel=function(filer,name){return byFiler[filer]?link(byFiler[filer]):esc(name||"Committee "+filer)};
+
+/* ---------- building blocks ---------- */
+var pct=function(a,max){return(max>0?Math.max(1,Math.min(100,a/max*100)):0).toFixed(1)};
+function sec(title,sub,body,action){return '<section class="sec"><div class="sh"><div><h2>'+title+"</h2>"+(sub?"<p>"+sub+"</p>":"")+"</div>"+(action||"")+"</div>"+body+"</section>"}
+function head(o){return '<header class="ph">'+(o.back?'<p class="crumb"><a href="#'+o.back[0]+'">← '+o.back[1]+"</a></p>":"")+(o.eyebrow?'<p class="eyebrow">'+o.eyebrow+"</p>":"")+'<h1 tabindex="-1">'+o.title+"</h1>"+(o.lede?'<p class="lede">'+o.lede+"</p>":"")+(o.meta?'<p class="meta">'+o.meta.filter(Boolean).join(" · ")+"</p>":"")+"</header>"}
+function duel(m,max,full){var f=full?usd:short;return '<div class="duel'+(full?" full":"")+'"><div><span>Yes</span><span class="track" aria-hidden="true"><i style="width:'+pct(m.sv,max)+'%"></i></span><span class="amt">'+f(m.sv)+'</span></div><div class="no"><span>No</span><span class="track" aria-hidden="true"><i style="width:'+pct(m.ov,max)+'%"></i></span><span class="amt">'+f(m.ov)+"</span></div></div>"}
+var LEGEND='<p class="legend"><span><i class="dot" aria-hidden="true"></i>Yes side</span><span><i class="dot no" aria-hidden="true"></i>No side</span></p>';
+function rank(items,max,cls){return items.length?'<ul class="rank">'+items.map(function(x){return '<li><div class="lab"><span>'+x.label+'</span><span class="amt">'+usd(x.amt)+'</span></div><span class="track '+(cls||"")+'" aria-hidden="true"><i style="width:'+pct(x.amt,max)+'%"></i></span></li>'}).join("")+"</ul>":'<p class="wait">None reported.</p>'}
+function stats(a){return '<dl class="stats">'+a.filter(Boolean).map(function(s){return "<div><dt>"+s[0]+"</dt><dd>"+s[1]+(s[2]?"<small>"+s[2]+"</small>":"")+"</dd></div>"}).join("")+"</dl>"}
+function table(el,cfg){
+  var st={key:cfg.sort,dir:cfg.dir||"desc",show:cfg.page||50};
+  function draw(focus){
+    var col=cfg.cols.filter(function(c){return c.key===st.key})[0],rows=cfg.rows.slice().sort(function(a,b){var x=col.val(a),y=col.val(b);return(x>y?1:x<y?-1:0)*(st.dir==="asc"?1:-1)}),total=rows.length;
+    rows=rows.slice(0,st.show);
+    el.innerHTML=(total?'<div class="tw" tabindex="0" role="region" aria-label="'+esc(cfg.caption)+'"><table><caption class="sr">'+esc(cfg.caption)+" Column headings sort the table.</caption><thead><tr>"+
+      cfg.cols.map(function(c){var on=st.key===c.key;return '<th scope="col" class="'+(c.num?"n ":"")+(c.opt?"opt":"")+'" aria-sort="'+(on?(st.dir==="asc"?"ascending":"descending"):"none")+'"><button type="button" data-k="'+c.key+'">'+c.label+'<span aria-hidden="true">'+(on?(st.dir==="asc"?"▲":"▼"):"")+"</span></button></th>"}).join("")+
+      "</tr></thead><tbody>"+rows.map(function(r){return "<tr>"+cfg.cols.map(function(c,i){var cl=(c.num?"n ":"")+(c.opt?"opt":"");return i?'<td class="'+cl+'">'+c.html(r)+"</td>":'<th scope="row" class="'+cl+'">'+c.html(r)+"</th>"}).join("")+"</tr>"}).join("")+"</tbody></table></div>":'<p class="wait">Nothing matches.</p>')+
+      (total>st.show?'<p class="more"><span>Showing '+st.show.toLocaleString()+" of "+total.toLocaleString()+'</span><button class="btn" type="button" data-more>Show 50 more</button></p>':total>50?'<p class="more"><span>Showing all '+total.toLocaleString()+"</span></p>":"");
+    Array.prototype.forEach.call(el.querySelectorAll("[data-k]"),function(b){b.onclick=function(){var k=b.getAttribute("data-k");if(st.key===k)st.dir=st.dir==="asc"?"desc":"asc";else{st.key=k;st.dir=cfg.cols.filter(function(c){return c.key===k})[0].num?"desc":"asc"}draw(k)}});
+    var m=el.querySelector("[data-more]");if(m)m.onclick=function(){var was=st.show;st.show+=50;draw();var r=el.querySelectorAll("tbody tr")[was];if(r){var a=r.querySelector("a");if(a)a.focus()}};
+    if(focus)el.querySelector('[data-k="'+focus+'"]').focus();
+  }
+  draw();
+}
+var money=function(key,label,opt){return{key:key,label:label,num:1,opt:opt,val:function(r){return r[key]},html:function(r){return usd(r[key])}}};
+var nameCol=function(label,sub){return{key:"name",label:label,val:function(r){return r.name.toLowerCase()},html:function(r){return link(r,r.name)+(sub?"<small>"+esc(sub(r))+"</small>":"")}}};
+function csv(rows,cols){return cols.map(function(c){return c[0]}).join(",")+"\n"+rows.map(function(r){return cols.map(function(c){var v=String(c[1](r));return /[",\n]/.test(v)?'"'+v.replace(/"/g,'""')+'"':v}).join(",")}).join("\n")}
+function copyBtn(id,label){return '<div class="act"><span role="status" id="'+id+'-msg"></span><button class="btn" type="button" data-copy="'+id+'">'+(label||"Copy CSV")+"</button></div>"}
+function wireCopy(root,sets){
+  Array.prototype.forEach.call(root.querySelectorAll("[data-copy]"),function(b){b.onclick=function(){
+    var id=b.getAttribute("data-copy"),set=sets[id],text=csv(set[0],set[1]),msg=document.getElementById(id+"-msg");
+    function fallback(){var old=document.getElementById(id+"-ta");if(old)old.remove();var ta=document.createElement("textarea");ta.className="csv";ta.id=id+"-ta";ta.readOnly=true;ta.setAttribute("aria-label","CSV text");ta.value=text;b.closest(".sh").after(ta);ta.focus();ta.select();msg.textContent="Copying is blocked here. Select the text below."}
+    try{navigator.clipboard.writeText(text).then(function(){msg.textContent=set[0].length.toLocaleString()+" rows copied"},fallback)}catch(e){fallback()}
+  }});
+}
+function listView(v,o){
+  var sels=o.selects||[];
+  v.innerHTML=head({title:o.title,lede:o.lede})+sec(o.heading,"",'<div class="tools"><label class="sr" for="f-name">Filter by name</label><input class="inp" id="f-name" type="search" placeholder="Filter by name" autocomplete="off">'+sels.map(function(x,i){return '<label class="sr" for="f-sel'+i+'">'+x.label+'</label><select id="f-sel'+i+'"><option value="">'+x.all+"</option>"+x.options.map(function(y){return '<option value="'+esc(y[0])+'">'+esc(y[1])+"</option>"}).join("")+"</select>"}).join("")+'</div><div id="tb"></div>');
+  var inp=document.getElementById("f-name"),els=sels.map(function(x,i){return document.getElementById("f-sel"+i)}),t;
+  function draw(){var s=inp.value.trim().toLowerCase(),rows=o.rows.filter(function(r){if(s&&r.s.indexOf(s)<0)return false;for(var i=0;i<sels.length;i++){var k=els[i].value;if(k&&sels[i].pick(r)!==k)return false}return true});
+    table(document.getElementById("tb"),{caption:rows.length.toLocaleString()+" "+o.noun+".",sort:o.sort,rows:rows,cols:o.cols})}
+  inp.addEventListener("input",function(){clearTimeout(t);t=setTimeout(draw,120)});els.forEach(function(x){x.onchange=draw});draw();
+}
+
+/* ---------- views ---------- */
+var V={};
+V.overview=function(v){
+  var top=MEAS.slice().sort(function(a,b){return(b.sv+b.ov)-(a.sv+a.ov)}).slice(0,6),max=Math.max.apply(null,top.map(function(m){return Math.max(m.sv,m.ov)}));
+  var donors=DON.slice(0,5);
+  v.innerHTML=sec("Ballot measures","Raised by committees formed for and against each measure since January 2025. The six with the most money.",
+    top.map(function(m){return '<div class="mrow"><div><p class="eyebrow">Proposition '+m.n+"</p><h3>"+link(m)+"</h3></div>"+duel(m,max)+"</div>"}).join("")+'<p class="after"><a href="#measures">All '+MEAS.length+" measures →</a></p>",LEGEND)+
+  '<div class="cols">'+
+  sec("Latest large contributions","$5,000 or more, from 24-hour reports.",'<ul class="feed">'+META.latest.slice(0,6).map(function(t){return "<li><div>"+donorLabel(t[1],t[2])+"<small>to "+(t[3]?commLabel(t[3],t[4]):esc(t[4]))+'</small></div><div><span class="amt">'+usd(t[5])+"</span><small>"+day(t[0])+"</small></div></li>"}).join("")+"</ul>")+
+  sec("Top donors","Itemized giving since January 2025.",rank(donors.map(function(d){return{label:link(d),amt:d.total}}),donors[0].total),'<a href="#donors" class="go">All donors →</a>')+
+  "</div>";
+};
+V.candidates=function(v){
+  var all=COM.filter(function(c){return c.cand}),cnt={},pc={};
+  all.forEach(function(c){c.base=c.office.replace(/,.*/,"")||"Not stated";cnt[c.base]=(cnt[c.base]||0)+1;if(c.party)pc[c.party]=(pc[c.party]||0)+1});
+  listView(v,{title:"Candidates",lede:"Committees controlled by candidates and officeholders, with the office named on their latest statement and the party the candidate last declared.",heading:"Candidate committees",noun:"candidate committees",rows:all,sort:"raised",
+    selects:[{label:"Office",all:"All offices",options:Object.keys(cnt).sort(function(a,b){return cnt[b]-cnt[a]}).slice(0,14).map(function(k){return[k,k]}),pick:function(r){return r.base}},
+      {label:"Party",all:"All parties",options:Object.keys(pc).sort(function(a,b){return pc[b]-pc[a]}).map(function(k){return[k,k]}),pick:function(r){return r.party}}],
+    cols:[{key:"name",label:"Candidate",val:function(r){return r.cand.toLowerCase()},html:function(r){return link(r,r.cand)+"<small>"+esc(r.office)+"</small><small>"+esc(r.name)+"</small>"}},
+      {key:"party",label:"Party",val:function(r){return r.party||"zzz"},html:function(r){return esc(r.party||"Not stated")}},money("raised","Raised"),money("spent","Spent",1),money("cash","Cash on hand",1)]});
+};
+V.measures=function(v){
+  var max=Math.max.apply(null,MEAS.map(function(m){return Math.max(m.sv,m.ov)}));
+  var grp=function(d){return MEAS.filter(function(m){return m.date===d}).map(function(m){return '<div class="mrow"><div><p class="eyebrow">Proposition '+m.n+"</p><h3>"+link(m)+"</h3><p>"+esc(m.kind)+" · "+m.c.length+(m.c.length===1?" committee":" committees")+"</p></div>"+duel(m,max)+"</div>"}).join("")};
+  v.innerHTML=head({title:"Ballot measures",lede:"Money raised since January 2025 by committees formed to support or oppose each statewide measure. All bars share one scale."})+
+    sec("November 3, 2026 general election","",grp("2026-11-03"),LEGEND)+sec("November 4, 2025 special election","",grp("2025-11-04"));
+};
+V.committees=function(v){
+  listView(v,{title:"Committees",lede:"Every committee that filed a campaign statement covering 2025 or 2026.",heading:"All committees",noun:"committees",rows:COM,sort:"raised",
+    selects:[{label:"Committee type",all:"All types",options:[["B",TYPE.B+"s"],["G",TYPE.G+"s"],["P",TYPE.P+"s"],["C",TYPE.C+"s"]],pick:function(r){return r.ct}}],
+    cols:[nameCol("Committee",function(r){return TYPE[r.ct]}),money("raised","Raised"),money("spent","Spent",1),money("cash","Cash on hand",1)]});
+};
+V.donors=function(v){
+  var kinds={};DON.forEach(function(d){kinds[d.kind]=1});
+  listView(v,{title:"Donors",lede:"The 3,000 largest sources of itemized contributions since January 2025, with all their giving added up in one place.",heading:"Largest donors",noun:"donors",rows:DON,sort:"total",
+    selects:[{label:"Donor type",all:"All types",options:Object.keys(kinds).sort().map(function(k){return[k,k]}),pick:function(r){return r.kind}}],
+    cols:[nameCol("Donor",function(r){return r.sub}),{key:"nrec",label:"Recipients",num:1,opt:1,val:function(r){return r.nrec},html:function(r){return r.nrec}},{key:"count",label:"Gifts",num:1,opt:1,val:function(r){return r.count},html:function(r){return r.count.toLocaleString()}},money("total","Total given")]});
+};
+V.lobbying=function(v){
+  listView(v,{title:"Lobbying",lede:"Organizations that pay to influence the Legislature and state agencies, from their quarterly reports. The last quarter of 2026 is due January 31, 2027.",heading:"Lobbying clients",noun:"lobbying clients",rows:LOB,sort:"total",
+    cols:[nameCol("Client"),money("y26","2026 so far"),money("total","Since Jan 2025",1)]});
+};
+V.data=function(v){
+  v.innerHTML=head({title:"Take the data with you",lede:"The summary tables behind this site, ready to paste into a spreadsheet. No sign-in, no special software."})+
+  sec("Committees",COM.length.toLocaleString()+" rows: totals for every committee.","",copyBtn("com"))+
+  sec("Donors",DON.length.toLocaleString()+" rows: the largest donors and their totals.","",copyBtn("don"))+
+  sec("Lobbying clients",LOB.length.toLocaleString()+" rows: payments by quarter.","",copyBtn("lob"))+
+  sec("The full record","",'<p class="prose" style="margin-top:0">Every filing, in full, is in the Secretary of State\'s <a href="https://www.sos.ca.gov/campaign-lobbying/cal-access-resources/raw-data-campaign-finance-and-lobbying-activity">raw data export</a>, which is updated daily. This site was built from the export containing filings through '+day(META.asof)+".</p>");
+  wireCopy(v,{com:[COM,[["filer_id",function(r){return r.filer}],["committee",function(r){return r.name}],["type",function(r){return TYPE[r.ct]}],["candidate",function(r){return r.cand}],["office",function(r){return r.office}],["party",function(r){return r.party}],["raised",function(r){return r.raised}],["spent",function(r){return r.spent}],["cash_on_hand",function(r){return r.cash}],["through",function(r){return r.asof}]]],
+    don:[DON,[["donor",function(r){return r.name}],["type",function(r){return r.kind}],["city",function(r){return r.city}],["state",function(r){return r.st}],["total_given",function(r){return r.total}],["gifts",function(r){return r.count}],["recipients",function(r){return r.nrec}]]],
+    lob:[LOB,[["filer_id",function(r){return r.lid}],["client",function(r){return r.name}]].concat(META.quarters.map(function(q,i){return[q,function(r){return r.q[i]}]})).concat([["total",function(r){return r.total}]])]});
+};
+V.about=function(v){
+  var c=META.counts;
+  v.innerHTML=head({title:"About this site",lede:"An unofficial rebuild of California's campaign finance site, made from the state's own public data. It is not a government service."})+
+  sec("What it does differently","",'<ul class="plain">'+
+  ["<b>One search box.</b> Measures, candidates, committees, donors, lobbying clients and filer IDs all answer to the same field.",
+   "<b>Totals first.</b> Each page opens with how much was raised, spent and left, then shows the filings behind it.",
+   "<b>Donors added up.</b> Every gift from the same donor is combined, across every committee they gave to.",
+   "<b>Donors and lobbying connected.</b> If an organization both gives to campaigns and pays lobbyists, each page links to the other.",
+   "<b>Built for everyone.</b> Real headings and table markup for screen readers, full keyboard use, visible focus, a larger-text switch, and layouts that hold up on a phone.",
+   "<b>Data you can take.</b> Tables copy out as CSV."].map(function(x){return "<li>"+x+"</li>"}).join("")+"</ul>")+
+  sec("Where the numbers come from","",'<ul class="plain">'+
+  ["<b>Source.</b> The Secretary of State's CAL-ACCESS raw data export, with filings through "+day(META.asof)+".",
+   "<b>Scope.</b> "+c.filings.toLocaleString()+" campaign statements (Form 460) covering January 1, 2025 onward, from "+c.committees.toLocaleString()+" committees, with "+c.rows.toLocaleString()+" itemized contributions. Only the latest amendment of each statement is used.",
+   "<b>Raised, spent, cash.</b> Lines 5, 11 and 16 of each statement's summary page. Raised and spent are added across statements; cash is from the latest one.",
+   "<b>How current.</b> Totals run through each committee's latest statement, shown on its page. For most, that is October 17, 2026. Later money appears only under latest large contributions.",
+   "<b>Donors.</b> Grouped by name as filed, and by city for individuals. Spelling variants appear as separate donors. The 3,000 largest have their own pages.",
+   "<b>Transfers count twice.</b> When one committee gives to another, both report the money, so measure and donor totals include those transfers.",
+   "<b>Ballot measures.</b> Committees are matched to a measure by the measure name and number on their statements. A committee working on several measures is counted under each.",
+   "<b>Party.</b> The party a candidate most recently declared on a Candidate Intention Statement (Form 501), linked through the state's own record of which candidate controls each committee. Judges and local offices, which are nonpartisan in California, are marked that way unless the candidate has declared a party for another race. Five candidates the export left blank were filled in from the Secretary of State's election results and Ballotpedia.",
+   "<b>Not shown.</b> Independent expenditures and loans are not broken out.",
+   "<b>Names.</b> Names filed in capital letters are shown in title case.",
+   "<b>Lobbying.</b> Sections A to D of each quarterly Lobbyist Employer Report (Form 635), first quarter of 2025 through third quarter of 2026."].map(function(x){return "<li>"+x+"</li>"}).join("")+'</ul><p class="prose">Found a mistake? Check the filing on <a href="https://cal-access.sos.ca.gov/">cal-access.sos.ca.gov</a>, which is the official record.</p>')+
+  sec("The forms, in plain language","",'<dl class="forms">'+
+  [["Form 501","Candidate Intention Statement","Filed before a candidate raises or spends any money. It names the office they are running for."],
+   ["Form 410","Statement of Organization","Registers a committee and names its treasurer and bank."],
+   ["Form 460","Campaign Statement","The regular report. Lists everything a committee raised and spent in a period. Contributions of $100 or more are listed one by one."],
+   ["Form 497","24-hour Contribution Report","A contribution of $1,000 or more in the 90 days before an election must be reported within 24 hours."],
+   ["Form 496","24-hour Independent Expenditure Report","Spending of $1,000 or more to support or oppose a candidate or measure, made without coordinating with the campaign, in the 90 days before an election."],
+   ["Form 461","Major Donor Statement","Filed by a person or business that gives $10,000 or more in a year and is not otherwise a committee."],
+   ["Form 635","Lobbyist Employer Report","Filed every quarter by an organization that pays to lobby the Legislature or state agencies."]
+  ].map(function(f){return "<div><dt>"+f[0]+"<span>"+f[1]+"</span></dt><dd>"+f[2]+"</dd></div>"}).join("")+"</dl>");
+};
+
+/* ---------- detail pages ---------- */
+function later(path,key,fill){var h=location.hash;get(path).then(function(d){if(location.hash===h)fill(d[key]||{})},function(){if(location.hash===h){var el=document.getElementById("det");if(el)el.innerHTML='<div class="sec"><p class="wait">The detail for this page did not load. Reload to try again.</p></div>'}})}
+var D={};
+D.cand=D.comm=function(v,e){
+  var m=e.meas.map(function(x){return(x[1]==="S"?"Supports ":x[1]==="O"?"Opposes ":"Active on ")+'<a href="#prop-'+x[0]+'">Proposition '+x[0]+"</a>"});
+  v.innerHTML=head({back:HOME[e.type],eyebrow:e.cand?esc(e.name):"",title:esc(e.cand||e.name),meta:[e.cand?esc(e.office):"",esc(e.party),TYPE[e.ct],"Filer ID "+e.filer].concat(m)})+
+    stats([["Raised",short(e.raised),"since January 1, 2025"],["Spent",short(e.spent)],["Cash on hand",short(e.cash),"as of "+day(e.asof)],["Itemized contributions",e.n.toLocaleString(),e.unit>0?"plus "+short(e.unit)+" in gifts under $100":""]])+
+    '<div id="det"><div class="sec"><p class="wait">Loading contributions…</p></div></div>';
+  later("c/"+pad(+e.filer%24)+".json",e.filer,function(d){
+    var src=d.src||[],sp=d.sp||[],top=d.top||[],f=d.f||[],el=document.getElementById("det");
+    el.innerHTML='<div class="cols">'+sec("Largest sources","All gifts from each donor combined.",rank(src.map(function(x){return{label:donorLabel(x[0],x[1]),amt:x[2]}}),src.length?src[0][2]:0))+
+      sec("Spending by purpose","From itemized payments.",rank(sp.map(function(x){return{label:esc(META.exp[x[0]]||"No purpose code given"),amt:x[1]}}),sp.length?sp[0][1]:0))+"</div>"+
+      sec("Largest contributions",top.length<e.n?"The "+top.length+" largest of "+e.n.toLocaleString()+" itemized.":"",'<div id="tb"></div>',top.length?copyBtn("c"):"")+
+      sec("Statements filed","Each row is one campaign statement (Form 460).",'<div class="tw"><table><caption class="sr">Campaign statements filed by '+esc(e.name)+'.</caption><thead><tr><th scope="col">Period</th><th scope="col" class="n">Raised</th><th scope="col" class="n">Spent</th></tr></thead><tbody>'+f.slice().reverse().map(function(x){return '<tr><th scope="row">'+day(x[0])+" to "+day(x[1])+'</th><td class="n">'+usd(x[2])+'</td><td class="n">'+usd(x[3])+"</td></tr>"}).join("")+"</tbody></table></div>");
+    if(top.length)table(document.getElementById("tb"),{caption:"Largest contributions to "+e.name+".",rows:top,sort:"amt",page:20,cols:[
+      {key:"from",label:"From",val:function(t){return t[2].toLowerCase()},html:function(t){return donorLabel(t[1],t[2])+(t[3]?"<small>"+esc(t[3]+(t[4]?", "+t[4]:""))+"</small>":"")}},
+      {key:"d",label:"Date",val:function(t){return t[0]},html:function(t){return day(t[0])}},
+      {key:"k",label:"Type",opt:1,val:function(t){return t[6]},html:function(t){return t[6]?"Non-monetary":"Monetary"}},
+      {key:"amt",label:"Amount",num:1,val:function(t){return t[5]},html:function(t){return usd(t[5])}}]});
+    else document.getElementById("tb").innerHTML='<p class="wait">No itemized contributions reported.</p>';
+    wireCopy(el,{c:[top,[["date",function(t){var s=String(t[0]);return s.slice(0,4)+"-"+s.slice(4,6)+"-"+s.slice(6)}],["from",function(t){return t[2]}],["city",function(t){return t[3]}],["state",function(t){return t[4]}],["amount",function(t){return t[5]}],["type",function(t){return t[6]?"non-monetary":"monetary"}],["to",function(){return e.name}]]]});
+  });
+};
+D.meas=function(v,e){
+  var side=function(s,cls){var cs=e.c.filter(function(x){return x[1]===s}),max=e.c.length?e.c[0][2]:0;return rank(cs.map(function(x){return{label:commLabel(x[0])+(x[4]?"<small>Also active on other measures</small>":""),amt:x[2]}}),max,cls)};
+  var unk=e.c.filter(function(x){return x[1]==="?"});
+  v.innerHTML=head({back:HOME.meas,eyebrow:"Proposition "+e.n+" · "+day(e.date),title:esc(e.title),meta:[esc(e.kind)]})+
+    '<div class="sec"><div style="max-width:34rem">'+duel(e,Math.max(e.sv,e.ov),1)+'</div><p class="after">Raised since January 2025 by committees formed for or against this measure.</p></div>'+
+    '<div class="cols">'+sec("Yes side committees","",side("S",""))+sec("No side committees","",side("O","no"))+"</div>"+
+    (unk.length?sec("Position not stated","",rank(unk.map(function(x){return{label:commLabel(x[0]),amt:x[2]}}),unk[0][2])):"");
+};
+D.donor=function(v,e){
+  var lob=lobByDonor[e.rank],self=e.comm&&byFiler[e.comm];
+  v.innerHTML=head({back:HOME.donor,title:esc(e.name),meta:[esc(e.kind),esc(e.city+(e.st?", "+e.st:"")),self?'<a href="#'+self.id+'">Their own committee page →</a>':""]})+
+    stats([["Total given",short(e.total),"since January 1, 2025"],["Gifts",e.count.toLocaleString()],["Recipients",e.nrec.toLocaleString()],lob&&["Paid for lobbying",short(lob.total),'<a href="#'+lob.id+'">Lobbying activity →</a>']])+
+    '<div id="det"><div class="sec"><p class="wait">Loading contributions…</p></div></div>';
+  later("d/"+pad(e.rank%12)+".json",String(e.rank),function(d){
+    var rec=(d.rec||[]).slice(0,8),g=d.g||[],el=document.getElementById("det");
+    el.innerHTML=sec("Who they gave to","Largest recipients, all gifts combined.",'<div style="max-width:34rem">'+rank(rec.map(function(x){return{label:commLabel(x[0]),amt:x[1]}}),rec.length?rec[0][1]:0)+"</div>")+
+      sec("Largest contributions",g.length<e.count?"The "+g.length+" largest of "+e.count.toLocaleString()+".":"",'<div id="tb"></div>',copyBtn("c"));
+    table(document.getElementById("tb"),{caption:"Largest contributions from "+e.name+".",rows:g,sort:"amt",page:20,cols:[
+      {key:"to",label:"To",val:function(t){return(byFiler[t[1]]||{name:""}).name.toLowerCase()},html:function(t){return commLabel(t[1])}},
+      {key:"d",label:"Date",val:function(t){return t[0]},html:function(t){return day(t[0])}},
+      {key:"amt",label:"Amount",num:1,val:function(t){return t[2]},html:function(t){return usd(t[2])}}]});
+    wireCopy(el,{c:[g,[["date",function(t){var s=String(t[0]);return s.slice(0,4)+"-"+s.slice(4,6)+"-"+s.slice(6)}],["from",function(){return e.name}],["to",function(t){return(byFiler[t[1]]||{name:t[1]}).name}],["amount",function(t){return t[2]}]]]});
+  });
+};
+D.lob=function(v,e){
+  var d=e.donor>=0&&DON[e.donor],mq=Math.max.apply(null,e.q),h=0,i;
+  for(i=0;i<e.lid.length;i++)h+=e.lid.charCodeAt(i);
+  v.innerHTML=head({back:HOME.lob,title:esc(e.name),meta:["Lobbying client","Filer ID "+esc(e.lid)]})+
+    stats([["Paid in 2026 so far",short(e.y26),"through September 30"],["Paid since Jan 2025",short(e.total)],e.puc>0&&["Utility rate testimony",short(e.puc),"before the Public Utilities Commission, reported separately"],d&&["Campaign giving",short(d.total),'<a href="#'+d.id+'">Their contributions →</a>']])+
+    '<div class="cols">'+sec("Payments by quarter","From Lobbyist Employer Reports (Form 635).",rank(e.q.map(function(a,i){var q=META.quarters[i];return{label:q.slice(4)+" "+q.slice(0,4),amt:a}}),mq))+'<div id="det"><div class="sec"><p class="wait">Loading…</p></div></div></div>';
+  later("l/"+pad(h%6)+".json",e.lid,function(x){
+    var fm=x.firms||[];
+    document.getElementById("det").innerHTML=sec("Lobbying firms paid","Since January 2025.",rank(fm.map(function(f){return{label:esc(f[0]),amt:f[1]}}),fm.length?fm[0][1]:0))+
+      (x.act?sec("What they lobbied on","As described in the report for the quarter ending "+day(x.thru)+".",'<p class="prose" style="margin-top:0">'+esc(x.act)+(x.act.length>=900?"…":"")+"</p>"):"");
+  });
+};
+
+/* ---------- routing ---------- */
+var view=document.getElementById("view"),first=true;
+function route(){
+  var h=(location.hash||"#overview").slice(1),e=byId[h];
+  if(!e&&!V[h])h="overview";
+  document.body.classList.toggle("home",h==="overview");
+  if(e)D[e.type](view,e);else V[h](view);
+  var section=e?HOME[e.type][0]:h;
+  Array.prototype.forEach.call(document.querySelectorAll(".nav a"),function(a){if(a.getAttribute("href")==="#"+section)a.setAttribute("aria-current","page");else a.removeAttribute("aria-current")});
+  if(!first){q.value="";find();window.scrollTo(0,0);var h1=document.querySelector(h==="overview"?"#hero h1":"#view h1");if(h1)h1.focus({preventScroll:true})}
+  first=false;
+}
+
+/* ---------- search ---------- */
+var q=document.getElementById("q"),pop=document.getElementById("pop"),status=document.getElementById("status"),clear=document.getElementById("clear"),sbox=document.getElementById("sbox"),ft;
+function find(){
+  var raw=q.value.trim(),s=raw.toLowerCase();
+  clear.hidden=!s;
+  if(!s||!META){pop.hidden=true;pop.innerHTML="";status.textContent="";return}
+  var words=s.split(/\s+/),r=E.filter(function(e){for(var i=0;i<words.length;i++)if(e.s.indexOf(words[i])<0)return false;return true});
+  status.textContent=r.length?r.length.toLocaleString()+(r.length===1?" result":" results"):"No results";
+  pop.hidden=false;
+  pop.innerHTML=r.length?Object.keys(TYPES).map(function(t){var all=r.filter(function(e){return e.type===t}),g=all.slice(0,5);return g.length?'<div role="group" aria-label="'+TYPES[t]+'"><div class="gl" aria-hidden="true">'+TYPES[t]+(all.length>5?" · "+all.length.toLocaleString():"")+"</div>"+g.map(function(e){return '<a href="#'+e.id+'">'+esc(e.type==="cand"?e.cand:e.name)+"<small>"+esc(e.type==="cand"?e.office+(e.party?" · "+e.party:"")+" · "+e.name:e.sub)+"</small></a>"}).join("")+"</div>":""}).join(""):"<p>Nothing matches “"+esc(raw)+"”. Check the spelling, or try a filer ID.</p>";
+}
+q.addEventListener("input",function(){clearTimeout(ft);ft=setTimeout(find,100)});
+q.addEventListener("focus",function(){if(q.value.trim()&&pop.innerHTML)pop.hidden=false});
+clear.onclick=function(){q.value="";find();q.focus()};
+sbox.addEventListener("keydown",function(ev){if(ev.key==="Escape"&&q.value){q.value="";find();q.focus()}});
+document.addEventListener("pointerdown",function(ev){if(!sbox.contains(ev.target))pop.hidden=true});
+pop.addEventListener("click",function(ev){var a=ev.target.closest&&ev.target.closest("a");if(a&&a.getAttribute("href")===location.hash){q.value="";find()}});
+
+/* ---------- text size ---------- */
+var size=document.getElementById("size");
+function setBig(on){document.documentElement.classList.toggle("big",on);size.setAttribute("aria-pressed",on?"true":"false")}
+try{if(localStorage.getItem("ca-big")==="1")setBig(true)}catch(e){}
+size.onclick=function(){var on=size.getAttribute("aria-pressed")!=="true";setBig(on);try{localStorage.setItem("ca-big",on?"1":"0")}catch(e){}};
+
+/* ---------- start ---------- */
+Promise.all(["meta.json","committees.json","donors.json","lobby.json"].map(get)).then(function(a){
+  load(a);
+  var n=document.getElementById("asof");if(n)n.textContent=day(META.asof);
+  window.addEventListener("hashchange",route);route();
+}).catch(function(){view.innerHTML='<div class="sec" style="border:0"><h2 style="font-size:1.125rem">The records did not load</h2><p>Reload the page to try again.</p></div>'});
+})();
+</script>
+</body>
+</html>
